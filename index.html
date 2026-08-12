@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kenangan Kelas Kita 💙</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  background:linear-gradient(135deg,#0f172a,#1e3a8a,#312e81);
+  color:white;
+  overflow-x:hidden;
+}
+
+.page{
+  min-height:100vh;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  padding:25px;
+  text-align:center;
+  animation:fade .7s ease;
+}
+
+.page.active{
+  display:flex;
+}
+
+.card{
+  width:100%;
+  max-width:700px;
+  padding:35px 25px;
+  border-radius:25px;
+  background:rgba(255,255,255,.12);
+  backdrop-filter:blur(12px);
+  box-shadow:0 0 35px rgba(0,0,0,.3);
+}
+
+h1{
+  font-size:clamp(30px,8vw,55px);
+  margin-bottom:20px;
+}
+
+h2{
+  font-size:30px;
+  margin-bottom:20px;
+}
+
+p{
+  font-size:18px;
+  line-height:1.7;
+  margin:15px 0;
+}
+
+button{
+  border:none;
+  padding:14px 25px;
+  margin:10px;
+  border-radius:30px;
+  background:#60a5fa;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.25s;
+}
+
+button:hover{
+  transform:scale(1.07);
+  background:#3b82f6;
+}
+
+.next{
+  margin-top:25px;
+}
+
+.option{
+  display:block;
+  width:90%;
+  max-width:500px;
+  margin:12px auto;
+}
+
+.correct{
+  background:#22c55e !important;
+}
+
+.wrong{
+  background:#ef4444 !important;
+}
+
+#gameBox{
+  margin-top:20px;
+}
+
+#score{
+  font-size:25px;
+  margin:15px;
+}
+
+input{
+  padding:14px;
+  width:85%;
+  max-width:400px;
+  border:none;
+  border-radius:20px;
+  text-align:center;
+  font-size:17px;
+  outline:none;
+}
+
+#leaderboard{
+  margin-top:20px;
+  font-size:20px;
+}
+
+.particle{
+  position:fixed;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:white;
+  opacity:.5;
+  animation:float 6s linear infinite;
+  pointer-events:none;
+}
+
+@keyframes float{
+  from{
+    transform:translateY(100vh);
+    opacity:0;
+  }
+  20%{opacity:.7}
+  to{
+    transform:translateY(-10vh);
+    opacity:0;
+  }
+}
+
+@keyframes fade{
+  from{
+    opacity:0;
+    transform:translateY(20px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.big{
+  font-size:70px;
+  animation:bounce 1.2s infinite;
+}
+
+@keyframes bounce{
+  50%{transform:translateY(-15px)}
+}
+
+.hidden{
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HALAMAN 1 -->
+<section class="page active" id="page1">
+  <div class="card">
+    <div class="big">🎓</div>
+    <h1>Kenangan Kelas Kita</h1>
+    <p>
+      Semua tawa, semua cerita, semua kejadian yang pernah kita lalui...
+      akhirnya menjadi kenangan yang nggak akan terlupakan.
+    </p>
+    <button class="next" onclick="nextPage(2)">
+      Mulai Perjalanan ✨
+    </button>
+  </div>
+</section>
+
+<!-- HALAMAN 2 -->
+<section class="page" id="page2">
+  <div class="card">
+    <h2>💙 Sebelum Kita Berpisah</h2>
+    <p>
+      Mungkin setelah ini kita akan punya kesibukan masing-masing.
+      Bertemu orang-orang baru dan menjalani kehidupan yang berbeda.
+    </p>
+
+    <p>
+      Tapi satu hal yang semoga nggak berubah...
+      <b>kita jangan sampai jadi asing ya.</b>
+    </p>
+
+    <button class="next" onclick="nextPage(3)">
+      Lanjut ➜
+    </button>
+  </div>
+</section>
+
+<!-- HALAMAN 3 -->
+<section class="page" id="page3">
+  <div class="card">
+    <h2>🎮 Mini Game!</h2>
+
+    <p>
+      Coba jawab pertanyaan tentang kelas kita.
+      Kalau salah, kamu harus menjawab pertanyaan bonus!
+    </p>
+
+    <div id="gameBox">
+      <h3 id="question"></h3>
+
+      <button class="option" onclick="answer(0)" id="a0"></button>
+      <button class="option" onclick="answer(1)" id="a1"></button>
+      <button class="option" onclick="answer(2)" id="a2"></button>
+      <button class="option" onclick="answer(3)" id="a3"></button>
+
+      <div id="score">Score: 0</div>
+
+      <button id="gameNext" class="hidden" onclick="nextQuestion()">
+        Pertanyaan Berikutnya ➜
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- HALAMAN 4 -->
+<section class="page" id="page4">
+  <div class="card">
+    <h2>🏆 Game Selesai!</h2>
+
+    <p>
+      Skor kamu:
+    </p>
+
+    <h1 id="finalScore">0</h1>
+
+    <p>
+      Masukkan nama kamu untuk melihat skor tertinggi.
+    </p>
+
+    <input id="playerName" placeholder="Nama kamu...">
+
+    <br>
+
+    <button onclick="saveScore()">
+      Simpan Skor 🏆
+    </button>
+
+    <div id="leaderboard"></div>
+
+    <button onclick="nextPage(5)">
+      Lanjut ➜
+    </button>
+  </div>
+</section>
+
+<!-- HALAMAN 5 -->
+<section class="page" id="page5">
+  <div class="card">
+    <div class="big">🥹</div>
+
+    <h1>Terima Kasih</h1>
+
+    <p>
+      Terima kasih sudah menjadi bagian dari cerita ini.
+    </p>
+
+    <p>
+      Mungkin kita akan berjalan ke arah yang berbeda,
+      tapi semoga kenangan tentang kelas ini tetap ada.
+    </p>
+
+    <h2>
+      Jangan jadi asing ya. 💙
+    </h2>
+
+    <p>
+      Sampai jumpa di cerita berikutnya...
+    </p>
+
+    <button onclick="changeLanguage()">
+      🌐 Ganti Bahasa
+    </button>
+
+    <p id="languageText"></p>
+  </div>
+</section>
+
+<script>
+
+let currentPage = 1;
+
+function nextPage(number){
+
+  document.querySelectorAll(".page").forEach(page=>{
+    page.classList.remove("active");
+  });
+
+  document.getElementById("page"+number)
+    .classList.add("active");
+
+  currentPage = number;
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+
+  if(number === 3){
+    loadQuestion();
+  }
+
+  if(number === 4){
+    document.getElementById("finalScore").innerText = score;
+  }
+}
+
+
+/* =========================
+       MINI GAME
+========================= */
+
+const questions = [
+
+{
+ q:"Apa yang paling sering terjadi di kelas?",
+ a:["Ketawa bareng 😂","Tidur terus 😴","Diam semua 🤐","Nggak pernah masuk"],
+ correct:0
+},
+
+{
+ q:"Apa yang paling berharga dari sebuah kelas?",
+ a:["Nilai","Uang","Kenangan","Buku"],
+ correct:2
+},
+
+{
+ q:"Kalau teman sedang kesusahan, sebaiknya...",
+ a:["Ditinggal","Dibantu","Ditertawakan","Pura-pura nggak tahu"],
+ correct:1
+},
+
+{
+ q:"Setelah lulus, kita sebaiknya...",
+ a:["Melupakan semuanya","Menjadi asing","Tetap menjaga pertemanan","Bertengkar"],
+ correct:2
+}
+
+];
+
+let questionIndex = 0;
+let score = 0;
+let answered = false;
+
+function loadQuestion(){
+
+  answered = false;
+
+  let q = questions[questionIndex];
+
+  document.getElementById("question").innerText =
+    q.q;
+
+  for(let i=0;i<4;i++){
+
+    let btn = document.getElementById("a"+i);
+
+    btn.innerText = q.a[i];
+
+    btn.classList.remove("correct","wrong");
+
+    btn.disabled = false;
+  }
+
+  document.getElementById("gameNext")
+    .classList.add("hidden");
+}
+
+function answer(index){
+
+  if(answered) return;
+
+  answered = true;
+
+  let q = questions[questionIndex];
+
+  let buttons = document.querySelectorAll(".option");
+
+  if(index === q.correct){
+
+    buttons[index].classList.add("correct");
+
+    score += 10;
+
+  }else{
+
+    buttons[index].classList.add("wrong");
+
+    buttons[q.correct].classList.add("correct");
+
+    setTimeout(()=>{
+      bonusQuestion();
+    },500);
+  }
+
+  document.getElementById("score").innerText =
+    "Score: "+score;
+
+  if(index === q.correct){
+
+    document.getElementById("gameNext")
+      .classList.remove("hidden");
+  }
+}
+
+function bonusQuestion(){
+
+  let question = prompt(
+    "❌ Jawaban salah!\n\n" +
+    "Pertanyaan bonus:\n" +
+    "Sebutkan satu hal yang paling kamu ingat dari kelas ini!"
+  );
+
+  if(question && question.trim() !== ""){
+    alert("Jawaban diterima! ❤️");
+  }else{
+    alert("Tidak apa-apa, yang penting kenangannya tetap ada.");
+  }
+
+  document.getElementById("gameNext")
+    .classList.remove("hidden");
+}
+
+function nextQuestion(){
+
+  questionIndex++;
+
+  if(questionIndex >= questions.length){
+
+    nextPage(4);
+
+    document.getElementById("finalScore").innerText =
+      score;
+
+    return;
+  }
+
+  loadQuestion();
+}
+
+
+/* =========================
+       LEADERBOARD
+========================= */
+
+function saveScore(){
+
+  let name =
+    document.getElementById("playerName").value.trim();
+
+  if(name === ""){
+    alert("Masukkan nama dulu!");
+    return;
+  }
+
+  let scores =
+    JSON.parse(localStorage.getItem("classScores")) || [];
+
+  scores.push({
+    name:name,
+    score:score
+  });
+
+  scores.sort((a,b)=>b.score-a.score);
+
+  scores = scores.slice(0,5);
+
+  localStorage.setItem(
+    "classScores",
+    JSON.stringify(scores)
+  );
+
+  showLeaderboard();
+}
+
+function showLeaderboard(){
+
+  let scores =
+    JSON.parse(localStorage.getItem("classScores")) || [];
+
+  let html = "<h3>🏆 Score Terbanyak</h3>";
+
+  scores.forEach((item,index)=>{
+
+    html += `
+      <p>
+        ${index+1}. ${item.name}
+        — ${item.score}
+      </p>
+    `;
+
+  });
+
+  document.getElementById("leaderboard")
+    .innerHTML = html;
+}
+
+
+/* =========================
+       BAHASA
+========================= */
+
+let indonesia = true;
+
+function changeLanguage(){
+
+  let text =
+    document.getElementById("languageText");
+
+  if(indonesia){
+
+    text.innerText =
+      "No matter where we go, I hope we never become strangers. 💙";
+
+    indonesia = false;
+
+  }else{
+
+    text.innerText =
+      "Ke mana pun kita pergi, semoga kita nggak pernah menjadi orang asing. 💙";
+
+    indonesia = true;
+
+  }
+}
+
+
+/* =========================
+       ANIMASI
+========================= */
+
+for(let i=0;i<30;i++){
+
+  let particle =
+    document.createElement("div");
+
+  particle.className="particle";
+
+  particle.style.left =
+    Math.random()*100+"%";
+
+  particle.style.animationDelay =
+    Math.random()*6+"s";
+
+  particle.style.animationDuration =
+    (4+Math.random()*5)+"s";
+
+  document.body.appendChild(particle);
+}
+
+</script>
+
+</body>
+</html>
